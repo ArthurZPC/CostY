@@ -1,0 +1,62 @@
+[
+  {
+    "Name": "Salary",
+    "Type": 0
+  },
+  {
+    "Name": "Bonuses",
+    "Type": 0
+  },
+  {
+    "Name": "Freelance",
+    "Type": 0
+  },
+  {
+    "Name": "Passive Income",
+    "Type": 0
+  },
+  {
+    "Name": "Sales",
+    "Type": 0
+  },
+  {
+    "Name": "Tax Refund",
+    "Type": 0
+  },
+  {
+    "Name": "Gifts & Transfers",
+    "Type": 0
+  },
+  {
+    "Name": "Investments & DivIdends",
+    "Type": 0
+  },
+  {
+    "Name": "Groceries",
+    "Type": 1
+  },
+  {
+    "Name": "Transportation",
+    "Type": 1
+  },
+  {
+    "Name": "Rent / Mortgage",
+    "Type": 1
+  },
+  {
+    "Name": "Utilities",
+    "Type": 1
+  },
+  {
+    "Name": "Entertainment",
+    "Type": 1
+  },
+  {
+    "Name": "Health & Medical",
+    "Type": 1
+  },
+  {
+    "Name": "Education",
+    "Type": 1
+  }
+]

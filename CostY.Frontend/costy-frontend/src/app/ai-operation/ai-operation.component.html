@@ -1,0 +1,61 @@
+<div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show" role="alert">
+    {{ errorMessage }}
+    <button type="button" class="btn-close" (click)="errorMessage = undefined"></button>
+</div>
+<div *ngIf="successMessage" class="alert alert-success alert-dismissible fade show" role="alert">
+    {{ successMessage }}
+    <button type="button" class="btn-close" (click)="successMessage = undefined"></button>
+</div>
+
+<div class="d-flex container flex-column align-items-center">
+    <h2>AI Operations</h2>
+    <h3 class="mb-4">Ask AI to generate operation for you</h3>
+        <form [formGroup]="aiForm" (ngSubmit)="parseOperation()" class="mt-4">
+            <div class="input-group">
+                <input type="text" class="form-control flex-grow-1" style="width: 500px" formControlName="description"
+                    placeholder="Example: Bought food for 50 rubles.">
+                <button class="btn btn-primary me-4" type="submit" [disabled]="aiForm.invalid || loading">
+                    Ask AI
+                </button>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-primary" (click)="startRecording()" [disabled]="recording">Record
+                        voice</button>
+                    <button class="btn btn-danger" (click)="stopRecording()" [disabled]="!recording">Stop
+                        recording</button>
+                </div>
+            </div>
+        </form>
+</div>
+
+<form [formGroup]="resultForm" (ngSubmit)="saveOperation()" class="mt-4">
+    <div class="mb-3">
+        <label class="form-label">Amount</label>
+        <input type="number" class="form-control" formControlName="amount" step="0.01">
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Category</label>
+        <select class="form-select" formControlName="categoryId">
+            <option *ngFor="let cat of categories" [value]="cat.id">{{ cat.name }}</option>
+        </select>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Account</label>
+        <select class="form-select" formControlName="accountId">
+            <option *ngFor="let acc of accounts" [value]="acc.id">{{ acc.name }} (Balance: {{ acc.balance }} BYN)</option>
+        </select>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Category Type</label>
+        <select class="form-select" formControlName="categoryType">
+            <option [value]="CategoryType.Income">Income</option>
+            <option [value]="CategoryType.Expense">Expense</option>
+        </select>
+    </div>
+    <button class="btn btn-success" type="submit" [disabled]="resultForm.invalid">Save</button>
+</form>
+
+<div *ngIf="loading" class="text-center my-3">
+    <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+    </div>
+</div>

@@ -1,0 +1,144 @@
+<div class="container d-flex flex-column align-items-center">
+    <h3 class="mb-4">{{ title }}</h3>
+
+    <div *ngIf="loading" class="text-center my-3">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+    <div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show" role="alert">
+        {{ errorMessage }}
+        <button type="button" class="btn-close" (click)="errorMessage = undefined"></button>
+    </div>
+    <div *ngIf="successMessage" class="alert alert-success alert-dismissible fade show" role="alert">
+        {{ successMessage }}
+        <button type="button" class="btn-close" (click)="successMessage = undefined"></button>
+    </div>
+    <div *ngIf="!loading && data.length == 0; else operationsTable" class="alert alert-info">
+        No operations found.
+    </div>
+
+    <ng-template #operationsTable>
+        <table *ngIf="!loading && data.length > 0" class="table table-striped mb-5">
+            <thead>
+                <tr>
+                    <th>Created Date</th>
+                    <th>Category</th>
+                    <th>Account</th>
+                    <th>Amount</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let op of data">
+                    <td>{{ op.createdDate | date:'dd.MM.yyyy' }}</td>
+                    <td>{{ op.category.name }}</td>
+                    <td>{{ op.account.name }}</td>
+                    <td [ngClass]="{
+                'text-success': op.category.type == CategoryType.Income,
+                'text-danger': op.category.type === CategoryType.Expense,
+            }">{{ op.amount }} BYN</td>
+                    <td>
+                        <button class="btn btn-sm btn-primary me-2" (click)="openEdit(op)">Edit</button>
+                        <button class="btn btn-sm btn-danger" (click)="openDelete(op)">Delete</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="mb-4 d-flex justify-content-center" style="max-width:400px; max-height: 400px;">
+            <canvas #operationsChart id="operationsChart"></canvas>
+        </div>
+    </ng-template>
+</div>
+
+
+<!-- <div class="modal fade" id="editModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit operation</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" *ngIf="selectedOp">
+                <form class="modal" class="mb-3">
+                    <label class="form-label">Amount</label>
+                    <input class="form-control" type="number" [(ngModel)]="selectedOp.amount" name="amount" required />
+                    <div class="mb-3">
+                        <label class="form-label">Category</label>
+                        <select class class="form-control" [(ngModel)]="selectedOp.category.name"
+                            name="category" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Account</label>
+                        <input type="text" class="form-control" [(ngModel)]="selectedOp.account.name"
+                            name="account" required>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button class="btn btn-primary">Save</button>
+            </div>
+        </div>
+    </div>
+</div> -->
+
+<div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <form class="modal-content" [formGroup]="editForm" (ngSubmit)="saveEdit()">
+      <div class="modal-header">
+        <h5 class="modal-title">Edit Operation</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label">Amount</label>
+          <input type="number" class="form-control" formControlName="amount">
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Category</label>
+          <select class="form-select" formControlName="categoryId">
+            <option *ngFor="let cat of categories" [value]="cat.id">
+              {{ cat.name }} ({{ cat.type === CategoryType.Income ? 'Income' : 'Expense' }})
+            </option>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Account</label>
+          <select class="form-select" formControlName="accountId">
+            <option *ngFor="let acc of accounts" [value]="acc.id">
+              {{ acc.name }} (Balance: {{ acc.balance }} BYN)
+            </option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn btn-primary" [disabled]="editForm.invalid">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Delete Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Delete Operation?</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete operation with Category <strong>{{ selectedOp?.category?.name
+                        }}</strong> and Amount {{ selectedOp?.amount }}?</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn btn-danger" (click)="confirmDelete(selectedOp?.id)">Delete</button>
+            </div>
+        </div>
+    </div>
+</div>

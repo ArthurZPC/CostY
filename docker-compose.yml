@@ -1,0 +1,107 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    networks:
+      - backend
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    ports: 
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    restart: unless-stopped
+    networks:
+      - backend
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2025-latest
+    container_name: sqlserver
+    ports:
+      - "1433:1433"
+    environment:
+      SA_PASSWORD: "SuperSecretPass1!"
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Express"
+    networks:
+      - backend
+    volumes: 
+      - sqlserver_data:/var/opt/mssql
+
+  mainservice:
+    build:
+      context: ./
+      dockerfile: CostY.MainService/Dockerfile
+    container_name: mainservice
+    ports:
+      - "5000:5000"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Docker
+      ASPNETCORE_HTTP_PORTS: 5000
+    depends_on:
+      - rabbitmq
+      - sqlserver
+    networks:
+      - backend
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+
+  aiservice:
+    build:
+      context: .
+      dockerfile: CostY.AIService/Dockerfile
+    container_name: aiservice
+    ports:
+      - "5050:5050"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Docker
+      ASPNETCORE_HTTP_PORTS: 5050
+    depends_on:
+      - rabbitmq
+      - ollama
+    networks:
+      - backend
+    deploy:
+      resources:
+        reservations:
+          devices:
+          - driver: nvidia
+            count: all
+            capabilities: [gpu]
+  frontend:
+    build:
+      context: ./CostY.Frontend/costy-frontend
+      dockerfile: ./Dockerfile
+    container_name: frontend
+    ports:
+    - "8080:80"
+    depends_on:
+    - aiservice
+    - mainservice
+    networks:
+    - backend
+    restart: unless-stopped
+
+
+networks:
+  backend:
+    driver: bridge
+
+volumes:
+  ollama_data:
+  sqlserver_data:
+  rabbitmq_data:

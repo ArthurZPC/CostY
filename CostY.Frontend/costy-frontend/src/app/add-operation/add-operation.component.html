@@ -1,0 +1,44 @@
+<h2>Add Operation</h2>
+
+<div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show" role="alert">
+        {{ errorMessage }}
+        <button type="button" class="btn-close" (click)="errorMessage = undefined"></button>
+</div>
+<div *ngIf="successMessage" class="alert alert-success alert-dismissible fade show" role="alert">
+        {{ successMessage }}
+        <button type="button" class="btn-close" (click)="successMessage = undefined"></button>
+</div>
+<div *ngIf="loading" class="text-center my-3">
+  <div class="spinner-border text-primary" role="status">
+    <span class="visually-hidden">Loading...</span>
+  </div>
+</div>
+
+<form [formGroup]="form" (ngSubmit)="submit()">
+     <div class="mb-3">
+      <label class="form-label">Amount</label>
+      <input type="number" class="form-control" formControlName="amount">
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Category</label>
+      <select class="form-select" formControlName="categoryId">
+        <option *ngFor="let cat of categories" [value]="cat.id">
+          {{ cat.name }} ({{ cat.type === CategoryType.Income ? 'Income' : 'Expense' }})
+        </option>
+      </select>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Account</label>
+      <select class="form-select" formControlName="accountId">
+        <option *ngFor="let acc of accounts" [value]="acc.id">
+          {{ acc.name }} (Balance: {{ acc.balance }} BYN)
+        </option>
+      </select>
+    </div>
+
+    <button type="submit" class="btn btn-success" [disabled]="form.invalid || errorMessage">
+      Добавить
+    </button>
+</form>

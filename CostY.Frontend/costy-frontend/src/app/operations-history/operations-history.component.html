@@ -1,0 +1,26 @@
+<div class="container mt-4">
+  <h2 class="mb-3">Operations History</h2>
+  <h4 class="mb-4">Accounts</h4>
+  <p *ngFor="let acc of accounts">
+    {{acc.name}}: {{acc.balance}}
+  </p>
+
+  <!-- Tabs -->
+  <ul class="nav nav-tabs" id="historyTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+      <a class="nav-link" routerLink="income" routerLinkActive="active" id="income-tab" data-bs-toggle="tab" data-bs-target="#income" type="button" role="tab">
+        Income Operations
+      </a>
+    </li>
+    <li class="nav-item" role="presentation">
+      <a class="nav-link" routerLink="expense" routerLinkActive="active" data-bs-toggle="tab" id="expenses-tab" data-bs-target="#expenses" type="button" role="tab">
+        Expense Operations
+      </a>
+    </li>
+  </ul>
+
+  <!-- Tab content -->
+  <div class="tab-content mt-3">
+    <router-outlet></router-outlet>
+  </div>
+</div>
